@@ -2,8 +2,18 @@
 
 ## Dependencies
 
+### With Nix
+
+run
+
+```
+nix develop
+```
+
+### Without Nix
+
 install the following 3 tools through your package manager, or for rustup, the
-official website, or for espup/espflash, through `cargo install [PACKAGE]
+official website, and for espup/espflash, through `cargo install [PACKAGE]
 --locked`
 
 - [rustup](https://rustup.rs)
