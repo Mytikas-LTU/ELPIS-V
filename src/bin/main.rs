@@ -7,10 +7,18 @@
 )]
 #![deny(clippy::large_stack_frames)]
 
+use esp_println as _; // Crucial: links the global defmt logger!
+
+use defmt::info;
+use embedded_hal_compat::ReverseCompat;
 use esp_hal::clock::CpuClock;
-use esp_hal::gpio::{Level, Output, OutputConfig};
+use esp_hal::i2c::master::I2c;
 use esp_hal::main;
-use esp_hal::time::{Duration, Instant};
+use lps22hb::LPS22HB;
+use lps22hb::interface::I2cInterface;
+use lps22hb::interface::i2c::I2cAddress;
+
+const I2C_ADDRESS: I2cAddress = I2cAddress::SA0_VCC;
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -29,11 +37,22 @@ fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
 
-    let mut led = Output::new(peripherals.GPIO21, Level::Low, OutputConfig::default());
+    // perhaps this should be `peripherals.IC21`?
+    let i2c = I2c::new(peripherals.I2C0, esp_hal::i2c::master::Config::default())
+        .unwrap()
+        .with_sda(peripherals.GPIO2)
+        .with_scl(peripherals.GPIO3)
+        .reverse();
+
+    let i2c_interface = I2cInterface::init(i2c, I2C_ADDRESS);
+
+    let mut lps22 = LPS22HB::new(i2c_interface);
 
     loop {
-        led.toggle();
-        let delay_start = Instant::now();
-        while delay_start.elapsed() < Duration::from_millis(100) {}
+        info!("try to acquire");
+        lps22.one_shot().unwrap();
+        info!("finished acquiring");
+        let temperature = lps22.read_temperature().unwrap();
+        info!("temperature: {}", temperature);
     }
 }

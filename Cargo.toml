@@ -1,27 +1,31 @@
 [package]
-edition = "2024"
 name = "elpis-v"
-rust-version = "1.88"
 version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
 
 [[bin]]
 name = "elpis-v"
 path = "./src/bin/main.rs"
 
 [dependencies]
-esp-hal = { version = "~1.0", features = ["esp32s3"] }
-esp-bootloader-esp-idf = { version = "0.4.0", features = ["esp32s3"] }
 critical-section = "1.2.0"
-
+defmt = "1.2.0"
+embedded-hal-compat = "0.13.0"
+esp-backtrace = { version = "0.20.0", features = ["defmt", "esp32s3", "panic-handler"] }
+esp-bootloader-esp-idf = { version = "0.4.0", features = ["esp32s3"] }
+esp-hal = { version = "~1.0", features = ["defmt", "esp32s3"] }
+esp-println = { version = "0.18.0", features = ["defmt-espflash", "esp32s3"] }
+lps22hb = "0.1.0"
 
 [profile.dev]
 opt-level = "s"
 
 [profile.release]
-codegen-units = 1
+opt-level = "s"
 debug = 2
 debug-assertions = false
-incremental = false
-lto = 'fat'
-opt-level = 's'
 overflow-checks = false
+lto = "fat"
+incremental = false
+codegen-units = 1

@@ -2,16 +2,17 @@
   "nodes": {
     "esp-rs-nix": {
       "inputs": {
+        "esp-rs-src": "esp-rs-src",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1788126714,
-        "narHash": "sha256-6ag7OxjQZ1ZYyl23O6sXyWTU1gOkj1MawAyjLqOAS74=",
+        "lastModified": 1795121811,
+        "narHash": "sha256-+YC5J7rqdr13wmrxM6BflA7dL2M1AjEr94E0bXcuw+Q=",
         "owner": "leighleighleigh",
         "repo": "esp-rs-nix",
-        "rev": "b159fc2e7e70854d2c8ccfd48d07564df59681f6",
+        "rev": "b6aa61acd2c508d0bd3a16c1893f713f57cc04eb",
         "type": "github"
       },
       "original": {
@@ -20,13 +21,27 @@
         "type": "github"
       }
     },
+    "esp-rs-src": {
+      "flake": false,
+      "locked": {
+        "path": "./",
+        "type": "path"
+      },
+      "original": {
+        "path": "./",
+        "type": "path"
+      },
+      "parent": [
+        "esp-rs-nix"
+      ]
+    },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1779508470,
-        "narHash": "sha256-Ap9KJX+5xHIn3bPIpfNgT6MEXdAECECwo4/rmlQD74M=",
+        "lastModified": 1795085501,
+        "narHash": "sha256-S5keGWzaKpuXo9MNoIC2FfTIuTyTnx8P4NhYJMEsTLI=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "29916453413845e54a65b8a1cf996842300cd299",
+        "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
         "type": "github"
       },
       "original": {
