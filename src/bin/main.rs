@@ -7,6 +7,7 @@
 )]
 #![deny(clippy::large_stack_frames)]
 
+use esp_backtrace as _; // link esp_backtrace's panic handler
 use esp_println as _; // Crucial: links the global defmt logger!
 
 use defmt::info;
@@ -19,11 +20,6 @@ use lps22hb::interface::I2cInterface;
 use lps22hb::interface::i2c::I2cAddress;
 
 const I2C_ADDRESS: I2cAddress = I2cAddress::SA0_VCC;
-
-#[panic_handler]
-fn panic(_: &core::panic::PanicInfo) -> ! {
-    loop {}
-}
 
 // https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html#application-description
 esp_bootloader_esp_idf::esp_app_desc!();
