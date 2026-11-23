@@ -7,6 +7,10 @@
 )]
 #![deny(clippy::large_stack_frames)]
 
+use core::cell::RefCell;
+
+use bno080::wrapper::BNO080;
+use embedded_hal_bus::i2c::RefCellDevice;
 use esp_backtrace as _;
 use esp_hal::delay::Delay;
 // link esp_backtrace's panic handler
@@ -20,7 +24,10 @@ use lps22hb::LPS22HB;
 use lps22hb::interface::I2cInterface;
 use lps22hb::interface::i2c::I2cAddress;
 
-const I2C_ADDRESS: I2cAddress = I2cAddress::SA0_VCC;
+const LPS22_I2C_ADDRESS: I2cAddress = I2cAddress::SA0_VCC;
+
+const IMU_REPORTING_RATE_HZ: u16 = 200;
+const IMU_REPORTING_INTERVAL_MS: u16 = 1000 / IMU_REPORTING_RATE_HZ;
 
 // https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html#application-description
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -33,7 +40,6 @@ esp_bootloader_esp_idf::esp_app_desc!();
 fn main() -> ! {
     let config = esp_hal::Config::default();
     let peripherals = esp_hal::init(config);
-    let delay = Delay::new();
 
     let sda = peripherals.GPIO5;
     let scl = peripherals.GPIO6;
@@ -41,17 +47,38 @@ fn main() -> ! {
     let i2c = I2c::new(peripherals.I2C0, esp_hal::i2c::master::Config::default())
         .unwrap()
         .with_sda(sda)
-        .with_scl(scl)
-        .reverse();
+        .with_scl(scl);
 
-    let i2c_interface = I2cInterface::init(i2c, I2C_ADDRESS);
+    let i2c_bus = RefCell::new(i2c);
+    let dev1_i2c = RefCellDevice::new(&i2c_bus);
+    let dev2_i2c = RefCellDevice::new(&i2c_bus);
 
-    let mut lps22 = LPS22HB::new(i2c_interface);
+    let mut delay = Delay::new();
+    let lps22_i2c_interface = I2cInterface::init(dev1_i2c.reverse(), LPS22_I2C_ADDRESS);
+    let mut lps22 = LPS22HB::new(lps22_i2c_interface);
+
+    let iface = bno080::interface::I2cInterface::default(dev2_i2c);
+    let mut bno080 = BNO080::new_with_interface(iface);
+    bno080.init(&mut delay).unwrap();
+
+    bno080
+        .enable_rotation_vector(IMU_REPORTING_INTERVAL_MS)
+        .unwrap();
+    bno080
+        .enable_linear_accel(IMU_REPORTING_INTERVAL_MS)
+        .unwrap();
+    bno080.enable_gyro(IMU_REPORTING_INTERVAL_MS).unwrap();
 
     loop {
-        info!("try to acquire");
+        let message_count = bno080.handle_one_message(&mut delay, 1u8);
+        info!("message count: {}", message_count);
+        let rotation = bno080.rotation_quaternion().unwrap();
+        let linear_accel = bno080.linear_accel().unwrap();
+        let gyro = bno080.gyro().unwrap();
+        info!("rotation: {}", rotation);
+        info!("acceleration: {}", linear_accel);
+        info!("gyro: {}", gyro);
         lps22.one_shot().unwrap();
-        info!("finished acquiring");
         let temperature = lps22.read_temperature().unwrap();
         info!("temperature: {}", temperature);
         delay.delay_millis(1000);
