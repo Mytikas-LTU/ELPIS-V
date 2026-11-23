@@ -10,6 +10,7 @@
 use core::cell::RefCell;
 
 use elpis_v::accelerometer::init_accelerometer;
+use elpis_v::barometer::init_barometer;
 use embedded_hal_bus::i2c::RefCellDevice;
 use esp_backtrace as _; // link esp_backtrace's panic handler
 use esp_hal::delay::Delay;
@@ -23,8 +24,6 @@ use lps22hb::LPS22HB;
 use lps22hb::interface::I2cInterface;
 use lps22hb::interface::i2c::I2cAddress;
 
-const LPS22_I2C_ADDRESS: I2cAddress = I2cAddress::SA0_VCC;
-
 // https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html#application-description
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -36,6 +35,7 @@ esp_bootloader_esp_idf::esp_app_desc!();
 fn main() -> ! {
     let config = esp_hal::Config::default();
     let peripherals = esp_hal::init(config);
+    let mut delay = Delay::new();
 
     let sda = peripherals.GPIO5;
     let scl = peripherals.GPIO6;
@@ -44,14 +44,9 @@ fn main() -> ! {
         .unwrap()
         .with_sda(sda)
         .with_scl(scl);
-
     let i2c_bus = RefCell::new(i2c);
-    let dev1_i2c = RefCellDevice::new(&i2c_bus);
 
-    let mut delay = Delay::new();
-    let lps22_i2c_interface = I2cInterface::init(dev1_i2c.reverse(), LPS22_I2C_ADDRESS);
-    let mut lps22 = LPS22HB::new(lps22_i2c_interface);
-
+    let mut lps22 = init_barometer(RefCellDevice::new(&i2c_bus));
     let mut bno080 = init_accelerometer(RefCellDevice::new(&i2c_bus), &mut delay);
 
     loop {
