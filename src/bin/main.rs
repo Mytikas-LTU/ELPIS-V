@@ -33,11 +33,13 @@ fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
 
-    // perhaps this should be `peripherals.IC21`?
+    let sda = peripherals.GPIO5;
+    let scl = peripherals.GPIO6;
+
     let i2c = I2c::new(peripherals.I2C0, esp_hal::i2c::master::Config::default())
         .unwrap()
-        .with_sda(peripherals.GPIO2)
-        .with_scl(peripherals.GPIO3)
+        .with_sda(sda)
+        .with_scl(scl)
         .reverse();
 
     let i2c_interface = I2cInterface::init(i2c, I2C_ADDRESS);
