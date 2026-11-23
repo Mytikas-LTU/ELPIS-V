@@ -9,11 +9,11 @@
 
 use core::cell::RefCell;
 
-use bno080::wrapper::BNO080;
+use elpis_v::accelerometer::init_accelerometer;
 use embedded_hal_bus::i2c::RefCellDevice;
 use esp_backtrace as _;
-use esp_hal::delay::Delay;
 // link esp_backtrace's panic handler
+use esp_hal::delay::Delay;
 use esp_println as _; // Crucial: links the global defmt logger!
 
 use defmt::info;
@@ -25,9 +25,6 @@ use lps22hb::interface::I2cInterface;
 use lps22hb::interface::i2c::I2cAddress;
 
 const LPS22_I2C_ADDRESS: I2cAddress = I2cAddress::SA0_VCC;
-
-const IMU_REPORTING_RATE_HZ: u16 = 200;
-const IMU_REPORTING_INTERVAL_MS: u16 = 1000 / IMU_REPORTING_RATE_HZ;
 
 // https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html#application-description
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -51,23 +48,12 @@ fn main() -> ! {
 
     let i2c_bus = RefCell::new(i2c);
     let dev1_i2c = RefCellDevice::new(&i2c_bus);
-    let dev2_i2c = RefCellDevice::new(&i2c_bus);
 
     let mut delay = Delay::new();
     let lps22_i2c_interface = I2cInterface::init(dev1_i2c.reverse(), LPS22_I2C_ADDRESS);
     let mut lps22 = LPS22HB::new(lps22_i2c_interface);
 
-    let iface = bno080::interface::I2cInterface::default(dev2_i2c);
-    let mut bno080 = BNO080::new_with_interface(iface);
-    bno080.init(&mut delay).unwrap();
-
-    bno080
-        .enable_rotation_vector(IMU_REPORTING_INTERVAL_MS)
-        .unwrap();
-    bno080
-        .enable_linear_accel(IMU_REPORTING_INTERVAL_MS)
-        .unwrap();
-    bno080.enable_gyro(IMU_REPORTING_INTERVAL_MS).unwrap();
+    let mut bno080 = init_accelerometer(RefCellDevice::new(&i2c_bus), &mut delay);
 
     loop {
         let message_count = bno080.handle_one_message(&mut delay, 1u8);
