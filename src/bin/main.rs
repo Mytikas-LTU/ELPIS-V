@@ -11,8 +11,7 @@ use core::cell::RefCell;
 
 use elpis_v::accelerometer::init_accelerometer;
 use embedded_hal_bus::i2c::RefCellDevice;
-use esp_backtrace as _;
-// link esp_backtrace's panic handler
+use esp_backtrace as _; // link esp_backtrace's panic handler
 use esp_hal::delay::Delay;
 use esp_println as _; // Crucial: links the global defmt logger!
 
