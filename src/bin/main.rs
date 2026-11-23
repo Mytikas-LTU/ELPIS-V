@@ -7,12 +7,13 @@
 )]
 #![deny(clippy::large_stack_frames)]
 
-use esp_backtrace as _; // link esp_backtrace's panic handler
+use esp_backtrace as _;
+use esp_hal::delay::Delay;
+// link esp_backtrace's panic handler
 use esp_println as _; // Crucial: links the global defmt logger!
 
 use defmt::info;
 use embedded_hal_compat::ReverseCompat;
-use esp_hal::clock::CpuClock;
 use esp_hal::i2c::master::I2c;
 use esp_hal::main;
 use lps22hb::LPS22HB;
@@ -30,8 +31,9 @@ esp_bootloader_esp_idf::esp_app_desc!();
 )]
 #[main]
 fn main() -> ! {
-    let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
+    let config = esp_hal::Config::default();
     let peripherals = esp_hal::init(config);
+    let delay = Delay::new();
 
     let sda = peripherals.GPIO5;
     let scl = peripherals.GPIO6;
@@ -52,5 +54,6 @@ fn main() -> ! {
         info!("finished acquiring");
         let temperature = lps22.read_temperature().unwrap();
         info!("temperature: {}", temperature);
+        delay.delay_millis(1000);
     }
 }
