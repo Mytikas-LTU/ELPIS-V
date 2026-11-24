@@ -37,13 +37,10 @@ fn main() -> ! {
     let peripherals = esp_hal::init(config);
     let mut delay = Delay::new();
 
-    let sda = peripherals.GPIO5;
-    let scl = peripherals.GPIO6;
-
     let i2c = I2c::new(peripherals.I2C0, esp_hal::i2c::master::Config::default())
         .unwrap()
-        .with_sda(sda)
-        .with_scl(scl);
+        .with_sda(peripherals.GPIO5)
+        .with_scl(peripherals.GPIO6);
     let i2c_bus = RefCell::new(i2c);
 
     let mut lps22 = init_barometer(RefCellDevice::new(&i2c_bus));
